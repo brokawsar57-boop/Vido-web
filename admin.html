@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VIDO - Admin Panel</title>
+<style>
+:root{
+  --bg:#0b0806;
+  --panel:#19120c;
+  --card:#241910;
+  --line:rgba(245,196,94,.18);
+  --txt:#fff9ed;
+  --muted:rgba(255,244,219,.68);
+  --gold:#f5c45e;
+  --grad:linear-gradient(90deg,#b87d1e,#f5c45e,#ffe59e);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,"Noto Sans Bengali",sans-serif;
+  color:var(--txt);
+  background:radial-gradient(circle at top,rgba(245,196,94,.16),transparent 48%),var(--bg);
+  min-height:100vh;
+  padding-bottom:92px;
+}
+.wrap{max-width:960px;margin:0 auto;padding:14px}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 16px;
+  position:sticky;top:10px;z-index:20;backdrop-filter:blur(10px);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.brand-wrap{display:flex;align-items:center;gap:10px}
+.brand-badge{
+  width:38px;height:38px;border-radius:12px;background:var(--grad);color:#191106;
+  display:grid;place-items:center;font-weight:900;font-size:18px;
+}
+.brand-title{font-weight:800;font-size:16px;color:#ffe59e}
+.brand-sub{font-size:12px;color:var(--muted)}
+.live-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:rgba(245,196,94,.14);border:1px solid rgba(245,196,94,.28);color:#ffe59e;font-size:12px;font-weight:700;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#f5c45e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;
+  position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.28);
+}
+.stat::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:4px;background:var(--grad)}
+.stat b{display:block;font-size:24px;margin-bottom:2px;color:#ffe59e}
+.stat span{font-size:12px;color:var(--muted)}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;
+  box-shadow:0 8px 22px rgba(0,0,0,.28);
+}
+.card h3{margin:0 0 12px;font-size:16px;color:#ffe59e}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin:12px 0 6px;text-transform:uppercase}
+input,textarea,select{
+  width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:#fff;font-size:14px;outline:none;font-family:inherit;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{
+  border:0;border-radius:12px;padding:11px 16px;color:#191106;font-weight:800;font-size:14px;
+  cursor:pointer;background:var(--grad);
+}
+button.ghost{background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:700}
+button.danger{background:#7f1d1d;color:#fff;font-weight:700}
+button.small{padding:7px 11px;font-size:12px;border-radius:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.err{color:#fb7185;font-size:13px;min-height:18px;margin:8px 0;word-break:break-word}
+.hidden{display:none!important}
+.item{
+  display:flex;gap:12px;align-items:flex-start;justify-content:space-between;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;
+}
+.thumb{width:84px;height:56px;border-radius:10px;object-fit:cover;background:#140d07;flex-shrink:0}
+.preview{margin-top:8px;width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.meta{min-width:0;flex:1}
+.meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--muted);display:block;margin-top:3px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;margin-left:6px}
+.pub{background:rgba(245,196,94,.16);color:#ffe59e;border:1px solid rgba(245,196,94,.28)}
+.draft{background:rgba(251,113,133,.15);color:#fb7185}
+.banned{background:rgba(244,63,94,.22);color:#fda4af}
+.bottom-nav{
+  position:fixed;left:10px;right:10px;bottom:10px;z-index:30;max-width:960px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(5,1fr);background:rgba(25,18,12,.96);
+  border:1px solid var(--line);border-radius:20px;padding:6px;backdrop-filter:blur(12px);
+}
+.nav-btn{
+  background:transparent;border:0;color:var(--muted);padding:8px 4px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;
+}
+.nav-btn.active{background:rgba(245,196,94,.18);color:#ffe59e}
+.toast{
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%);
+  background:#140d07;border:1px solid var(--gold);color:#ffe59e;
+  padding:10px 16px;border-radius:12px;font-size:13px;z-index:60;
+}
+.auth-box{max-width:420px;margin:64px auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="authView" class="card auth-box hidden">
+    <div class="brand-wrap" style="justify-content:center;margin-bottom:10px">
+      <div class="brand-badge">V</div>
+      <div>
+        <div class="brand-title">VIDO ADMIN</div>
+        <div class="brand-sub">শুধু অনুমোদিত অ্যাডমিন লগইন</div>
+      </div>
+    </div>
+    <form id="loginForm">
+      <label>ইমেইল</label>
+      <input id="loginEmail" type="email" required autocomplete="email">
+      <label>পাসওয়ার্ড</label>
+      <input id="loginPass" type="password" required autocomplete="current-password">
+      <p class="err" id="loginErr"></p>
+      <button type="submit" style="width:100%">লগ ইন</button>
+    </form>
+  </section>
+
+  <section id="appView" class="hidden">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-badge">V</div>
+        <div>
+          <div class="brand-title" id="topSiteName">VIDO HUB</div>
+          <div class="brand-sub" id="adminEmail">Admin Panel</div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="live-pill"><span class="live-dot"></span>Live</span>
+        <button class="ghost small" id="logoutBtn">লগ আউট</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><b id="statUsers">0</b><span>Users</span></div>
+      <div class="stat"><b id="statVideos">0</b><span>Videos</span></div>
+      <div class="stat"><b id="statViews">0</b><span>Views</span></div>
+    </section>
+
+    <div id="tab-publish">
+      <div class="card">
+        <h3 id="formTitle">+ Add Content</h3>
+        <form id="videoForm">
+          <input type="hidden" id="vId">
+          <label>Title *</label>
+          <input id="vTitle" required maxlength="150" placeholder="Video title">
+
+          <label>Category</label>
+          <select id="vCat"><option value="">General</option></select>
+
+          <label>Thumbnail / Banner (Gallery বা URL)</label>
+          <div class="row">
+            <button type="button" class="ghost small" id="pickGalleryBtn">গ্যালারি থেকে ছবি নিন</button>
+            <button type="button" class="ghost small" id="clearThumbBtn">ছবি মুছুন</button>
+          </div>
+          <input id="galleryInput" type="file" accept="image/*" class="hidden">
+          <input id="vThumb" placeholder="https://... অথবা গ্যালারি থেকে সিলেক্ট করুন" style="margin-top:8px">
+          <img id="thumbPreview" class="preview hidden" alt="">
+
+          <label>Download / Target URL</label>
+          <input id="vTarget" type="url" placeholder="https://...">
+
+          <div class="grid2">
+            <div>
+              <label>Ads Required (Steps, 1–10)</label>
+              <input id="vAds" type="number" min="1" max="10" value="3" required>
+            </div>
+            <div>
+              <label>Duration Type</label>
+              <select id="vDurType">
+                <option value="timer">Time (Timer)</option>
+                <option value="steps">Steps Only</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Duration</label>
+          <input id="vDur" placeholder="120 or 2:00 or 3:20">
+
+          <label class="row" style="margin-top:12px;text-transform:none;color:#fff">
+            <input id="vPublished" type="checkbox" checked style="width:auto"> Publish Content
+          </label>
+
+          <p class="err" id="videoErr"></p>
+          <div class="row">
+            <button type="submit" id="saveVideoBtn">Publish Content</button>
+            <button type="button" class="ghost" id="resetVideoBtn">Reset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="tab-users" class="hidden">
+      <div class="card">
+        <h3>Users</h3>
+        <input id="userSearch" placeholder="Search by ID, Name or Email...">
+        <div id="userList"></div>
+      </div>
+    </div>
+
+    <div id="tab-links" class="hidden">
+      <div class="card">
+        <h3>Task / Menu Links</h3>
+        <form id="linkForm">
+          <label>Title *</label>
+          <input id="linkTitle" required placeholder="Join Channel">
+          <label>URL *</label>
+          <input id="linkUrl" type="url" required placeholder="https://t.me/...">
+          <p class="err" id="linkErr"></p>
+          <button type="submit">Add Link</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Manage Links</h3>
+        <div id="linkList"></div>
+      </div>
+    </div>
+
+    <div id="tab-media" class="hidden">
+      <div class="card">
+        <h3>Categories (Filters)</h3>
+        <form id="catForm" class="row">
+          <input id="catName" required maxlength="60" placeholder="Category name" style="flex:1;min-width:180px">
+          <button type="submit">Add</button>
+        </form>
+        <p class="err" id="catErr"></p>
+        <div id="catList"></div>
+      </div>
+      <div class="card">
+        <h3>Media Library (<span id="mediaCount">0</span>)</h3>
+        <div id="mediaList"></div>
+      </div>
+    </div>
+
+    <div id="tab-settings" class="hidden">
+      <div class="card">
+        <h3>App Configuration</h3>
+        <form id="settingsForm">
+          <label>Site Name</label>
+          <input id="cfgSiteName" placeholder="VIDO">
+
+          <label>User Post Base URL (Telegram চ্যানেল বাটনের জন্য)</label>
+          <input id="cfgUserBaseUrl" type="url" placeholder="https://vido-a27c6.web.app">
+          <div class="hint">প্রতিটি পোস্টের লিংক তৈরি হবে: <code>BASE_URL/?video=VIDEO_ID</code></div>
+
+          <label>Adsgram Block ID</label>
+          <input id="cfgAdsgram" placeholder="int-68870">
+
+          <label>Daily Ad Limit</label>
+          <input id="cfgDailyLimit" type="number" min="0" value="20">
+
+          <label>Download Timer (Minutes)</label>
+          <input id="cfgTimer" type="number" min="0" value="5">
+
+          <label>Trending View Threshold</label>
+          <input id="cfgTrendingMin" type="number" min="1" value="10">
+          <div class="hint">এর চেয়ে বেশি ভিউ হলে ভিডিও ট্রেন্ডিং সেকশনে যাবে।</div>
+
+          <label>Bot / Mini App Link</label>
+          <input id="cfgBotLink" placeholder="https://t.me/incame_2027_bot">
+
+          <label>Tutorial Embed URL (Optional)</label>
+          <input id="cfgTutorial" type="url" placeholder="https://...">
+
+          <p class="err" id="cfgErr"></p>
+          <button type="submit" id="saveCfgBtn" style="width:100%">Save Settings</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav hidden" id="bottomNav">
+  <button class="nav-btn active" data-tab="publish"><span>+</span><span>Publish</span></button>
+  <button class="nav-btn" data-tab="users"><span>◎</span><span>Users</span></button>
+  <button class="nav-btn" data-tab="links"><span>⌘</span><span>Links</span></button>
+  <button class="nav-btn" data-tab="media"><span>▤</span><span>Media</span></button>
+  <button class="nav-btn" data-tab="settings"><span>⚙</span><span>Settings</span></button>
+</nav>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAylRZx6x9V_tQ7qegod8zYcZUEZ4G2j4s",
+  authDomain: "vido-a27c6.firebaseapp.com",
+  projectId: "vido-a27c6",
+  storageBucket: "vido-a27c6.firebasestorage.app",
+  messagingSenderId: "893926623349",
+  appId: "1:893926623349:web:27a8f0df281be5fc47d03c",
+  measurementId: "G-N1ZQKZE0SD",
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let videos = [];
+let categories = [];
+let users = [];
+let links = [];
+let settings = { userBaseUrl: window.location.origin, trendingMinViews: 10 };
+let unsubs = [];
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.add("hidden"), 2200);
+}
+
+function postLinkFor(videoId) {
+  const base = (settings.userBaseUrl || window.location.origin).replace(/\/+$/, "");
+  return `${base}/?video=${encodeURIComponent(videoId)}`;
+}
+
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(`${label} কপি হয়েছে`); }
+  catch { prompt("কপি করুন:", text); }
+}
+
+/* Gallery image compression */
+$("pickGalleryBtn").onclick = () => $("galleryInput").click();
+$("clearThumbBtn").onclick = () => {
+  $("vThumb").value = "";
+  $("galleryInput").value = "";
+  $("thumbPreview").classList.add("hidden");
+  $("thumbPreview").src = "";
+};
+$("vThumb").oninput = () => {
+  const val = $("vThumb").value.trim();
+  if (val) { $("thumbPreview").src = val; $("thumbPreview").classList.remove("hidden"); }
+  else $("thumbPreview").classList.add("hidden");
+};
+$("galleryInput").onchange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImage(file, 640, 0.72);
+    if (dataUrl.length > 750000) {
+      $("videoErr").textContent = "ছবিটি বড় হয়ে গেছে; ছোট ছবি বা URL ব্যবহার করুন।";
+      return;
+    }
+    $("videoErr").textContent = "";
+    $("vThumb").value = dataUrl;
+    $("thumbPreview").src = dataUrl;
+    $("thumbPreview").classList.remove("hidden");
+    toast("গ্যালারি থেকে ছবি যুক্ত হয়েছে");
+  } catch {
+    $("videoErr").textContent = "ছবি প্রসেস করা যায়নি।";
+  }
+};
+
+function compressImage(file, maxW, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Auth */
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value); }
+  catch (err) { $("loginErr").textContent = "লগইন ব্যর্থ: " + (err.code || err.message); }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  stopListeners();
+  if (!user) {
+    $("appView").classList.add("hidden"); $("bottomNav").classList.add("hidden"); $("authView").classList.remove("hidden");
+    return;
+  }
+  try {
+    const snap = await getDoc(doc(db, "admins", user.uid));
+    if (!snap.exists() || snap.data()?.role !== "admin") {
+      $("loginErr").textContent = "আপনার অ্যাডমিন অনুমতি নেই।"; await signOut(auth); return;
+    }
+  } catch (err) {
+    $("loginErr").textContent = "যাচাই ব্যর্থ: " + (err.code || err.message); await signOut(auth); return;
+  }
+  $("adminEmail").textContent = user.email;
+  $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("bottomNav").classList.remove("hidden");
+  startListeners();
+});
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["publish", "users", "links", "media", "settings"].forEach((t) =>
+      $("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+  };
+});
+
+function startListeners() {
+  unsubs.push(onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), (snap) => {
+    videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $("statVideos").textContent = videos.length;
+    $("statViews").textContent = videos.reduce((a, v) => a + Number(v.viewCount || 0), 0);
+    renderMedia();
+  }));
+  unsubs.push(onSnapshot(query(collection(db, "categories"), orderBy("name", "asc")), (snap) => {
+    categories = snap.docs.map((d) => ({ id: d.id, name: d.data().name }));
+    renderCategorySelect(); renderCategories(); renderMedia();
+  }));
+  unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+    users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $("statUsers").textContent = users.length;
+    renderUsers();
+  }));
+  unsubs.push(onSnapshot(query(collection(db, "links"), orderBy("createdAt", "desc")), (snap) => {
+    links = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderLinks();
+  }));
+  unsubs.push(onSnapshot(doc(db, "settings", "app"), (snap) => {
+    if (!snap.exists()) return;
+    const s = snap.data();
+    settings = { ...settings, ...s };
+    $("cfgSiteName").value = s.siteName || "";
+    $("topSiteName").textContent = s.siteName || "VIDO HUB";
+    $("cfgUserBaseUrl").value = s.userBaseUrl || "";
+    $("cfgAdsgram").value = s.adsgramBlockId || "";
+    $("cfgDailyLimit").value = s.dailyAdLimit ?? 20;
+    $("cfgTimer").value = s.downloadTimerMinutes ?? 5;
+    $("cfgTrendingMin").value = s.trendingMinViews ?? 10;
+    $("cfgBotLink").value = s.botLink || "";
+    $("cfgTutorial").value = s.tutorialUrl || "";
+  }));
+}
+function stopListeners() { unsubs.forEach((u) => u()); unsubs = []; }
+
+function renderCategorySelect() {
+  const cur = $("vCat").value;
+  $("vCat").innerHTML = `<option value="">General</option>` + categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  $("vCat").value = cur;
+}
+
+function resetVideoForm() {
+  $("videoForm").reset(); $("vId").value = ""; $("vAds").value = 3; $("vPublished").checked = true;
+  $("thumbPreview").classList.add("hidden"); $("thumbPreview").src = "";
+  $("formTitle").textContent = "+ Add Content"; $("saveVideoBtn").textContent = "Publish Content"; $("videoErr").textContent = "";
+}
+$("resetVideoBtn").onclick = resetVideoForm;
+
+$("videoForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("videoErr").textContent = "";
+  const requiredAds = Number($("vAds").value);
+  if (!Number.isInteger(requiredAds) || requiredAds < 1 || requiredAds > 10) {
+    $("videoErr").textContent = "Ads Required ১ থেকে ১০-এর মধ্যে হতে হবে।"; return;
+  }
+  const editingId = $("vId").value;
+  const ref = editingId ? doc(db, "videos", editingId) : doc(collection(db, "videos"));
+  const payload = {
+    title: $("vTitle").value.trim(),
+    categoryId: $("vCat").value || null,
+    thumbnailUrl: $("vThumb").value.trim() || null,
+    targetUrl: $("vTarget").value.trim() || null,
+    requiredAds,
+    durationType: $("vDurType").value,
+    durationText: $("vDur").value.trim() || null,
+    published: $("vPublished").checked,
+    updatedAt: serverTimestamp(),
+  };
+  if (!editingId) { payload.createdAt = serverTimestamp(); payload.viewCount = 0; }
+  $("saveVideoBtn").disabled = true;
+  try {
+    await setDoc(ref, payload, { merge: true });
+    toast(editingId ? "ভিডিও আপডেট হয়েছে" : "ভিডিও প্রকাশ হয়েছে");
+    resetVideoForm();
+  } catch (err) { $("videoErr").textContent = `সেভ ব্যর্থ (${err.code || "err"}): ${err.message}`; }
+  finally { $("saveVideoBtn").disabled = false; }
+};
+
+$("userSearch").oninput = renderUsers;
+function renderUsers() {
+  const q = $("userSearch").value.trim().toLowerCase();
+  const list = users.filter((u) => !q || (u.fullName || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q) || u.id.toLowerCase().includes(q));
+  $("userList").innerHTML = list.length ? list.map((u) => {
+    const banned = u.status === "banned";
+    return `<div class="item"><div class="meta"><strong>${esc(u.fullName || u.username || "User")} <span class="badge ${banned ? "banned" : "pub"}">${banned ? "Banned" : "Active"}</span></strong><small>ID: ${esc(u.id)} · ${esc(u.email || "")}</small></div><button class="small ${banned ? "ghost" : "danger"}" data-ban="${esc(u.id)}" data-state="${banned ? "active" : "banned"}">${banned ? "Unban" : "Ban"}</button></div>`;
+  }).join("") : `<p class="hint">কোনো ইউজার পাওয়া যায়নি।</p>`;
+}
+$("userList").onclick = async (e) => {
+  const btn = e.target.closest("[data-ban]"); if (!btn) return;
+  await updateDoc(doc(db, "users", btn.dataset.ban), { status: btn.dataset.state });
+  toast("ইউজার স্ট্যাটাস আপডেট হয়েছে");
+};
+
+$("linkForm").onsubmit = async (e) => {
+  e.preventDefault(); $("linkErr").textContent = "";
+  try {
+    await setDoc(doc(collection(db, "links")), { title: $("linkTitle").value.trim(), url: $("linkUrl").value.trim(), createdAt: serverTimestamp() });
+    $("linkForm").reset(); toast("লিংক যোগ হয়েছে");
+  } catch (err) { $("linkErr").textContent = `ব্যর্থ (${err.code || "err"}): ${err.message}`; }
+};
+function renderLinks() {
+  $("linkList").innerHTML = links.length ? links.map((l) => `<div class="item"><div class="meta"><strong>${esc(l.title)}</strong><small>${esc(l.url)}</small></div><button class="small danger" data-dellink="${esc(l.id)}">মুছুন</button></div>`).join("") : `<p class="hint">No links</p>`;
+}
+$("linkList").onclick = async (e) => {
+  const btn = e.target.closest("[data-dellink]"); if (!btn) return;
+  await deleteDoc(doc(db, "links", btn.dataset.dellink)); toast("লিংক মোছা হয়েছে");
+};
+
+$("catForm").onsubmit = async (e) => {
+  e.preventDefault(); $("catErr").textContent = "";
+  const name = $("catName").value.trim(); if (!name) return;
+  try { await setDoc(doc(collection(db, "categories")), { name, createdAt: serverTimestamp() }); $("catName").value = ""; toast("ক্যাটাগরি যোগ হয়েছে"); }
+  catch (err) { $("catErr").textContent = `ব্যর্থ (${err.code || "err"}): ${err.message}`; }
+};
+function renderCategories() {
+  $("catList").innerHTML = categories.map((c) => `<div class="item"><div class="meta"><strong>${esc(c.name)}</strong></div><button class="small danger" data-delcat="${esc(c.id)}">মুছুন</button></div>`).join("");
+}
+$("catList").onclick = async (e) => {
+  const btn = e.target.closest("[data-delcat]"); if (!btn) return;
+  await deleteDoc(doc(db, "categories", btn.dataset.delcat)); toast("ক্যাটাগরি মোছা হয়েছে");
+};
+
+function renderMedia() {
+  $("mediaCount").textContent = videos.length;
+  const catName = (id) => categories.find((c) => c.id === id)?.name || "General";
+  $("mediaList").innerHTML = videos.length ? videos.map((v) => `
+    <div class="item">
+      ${v.thumbnailUrl ? `<img class="thumb" src="${esc(v.thumbnailUrl)}" alt="">` : `<div class="thumb"></div>`}
+      <div class="meta">
+        <strong>${esc(v.title)} <span class="badge ${v.published ? "pub" : "draft"}">${v.published ? "Published" : "Draft"}</span></strong>
+        <small>Views: ${Number(v.viewCount || 0)} · Ads: ${v.requiredAds ?? 3} · ${esc(catName(v.categoryId))}</small>
+        <div class="row" style="margin-top:8px">
+          <button class="small ghost" data-copypost="${esc(v.id)}">পোস্ট লিংক</button>
+          <button class="small ghost" data-edit="${esc(v.id)}">Edit</button>
+          <button class="small danger" data-delv="${esc(v.id)}">Delete</button>
+        </div>
+      </div>
+    </div>`).join("") : `<p class="hint">কোনো ভিডিও নেই।</p>`;
+}
+$("mediaList").onclick = async (e) => {
+  const copyBtn = e.target.closest("[data-copypost]");
+  const edit = e.target.closest("[data-edit]");
+  const del = e.target.closest("[data-delv]");
+  if (copyBtn) copyText(postLinkFor(copyBtn.dataset.copypost), "পোস্ট লিংক");
+  if (edit) {
+    const v = videos.find((x) => x.id === edit.dataset.edit); if (!v) return;
+    $("vId").value = v.id; $("vTitle").value = v.title || ""; $("vCat").value = v.categoryId || "";
+    $("vThumb").value = v.thumbnailUrl || ""; $("vTarget").value = v.targetUrl || "";
+    $("vAds").value = v.requiredAds ?? 3; $("vDurType").value = v.durationType || "timer";
+    $("vDur").value = v.durationText || ""; $("vPublished").checked = !!v.published;
+    if (v.thumbnailUrl) { $("thumbPreview").src = v.thumbnailUrl; $("thumbPreview").classList.remove("hidden"); }
+    $("formTitle").textContent = "Edit Content"; $("saveVideoBtn").textContent = "Update Content";
+    document.querySelector('[data-tab="publish"]').click();
+  }
+  if (del && confirm("এই ভিডিও মুছবেন?")) {
+    await deleteDoc(doc(db, "videos", del.dataset.delv)); toast("ভিডিও মোছা হয়েছে");
+  }
+};
+
+$("settingsForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("cfgErr").textContent = "";
+  const btn = $("saveCfgBtn");
+  btn.disabled = true;
+  try {
+    if (!auth.currentUser) throw new Error("লগইন সেশন নেই");
+    const payload = {
+      siteName: $("cfgSiteName").value.trim() || "VIDO",
+      userBaseUrl: ($("cfgUserBaseUrl").value.trim() || window.location.origin).replace(/\/+$/, ""),
+      adsgramBlockId: $("cfgAdsgram").value.trim() || null,
+      dailyAdLimit: Math.max(0, Number($("cfgDailyLimit").value || 0)),
+      downloadTimerMinutes: Math.max(0, Number($("cfgTimer").value || 0)),
+      trendingMinViews: Math.max(1, Number($("cfgTrendingMin").value || 10)),
+      botLink: $("cfgBotLink").value.trim() || null,
+      tutorialUrl: $("cfgTutorial").value.trim() || null,
+      updatedAt: serverTimestamp(),
+      updatedBy: auth.currentUser.uid,
+    };
+    await setDoc(doc(db, "settings", "app"), payload, { merge: true });
+    toast("Settings সেভ হয়েছে");
+  } catch (err) {
+    console.error("SETTINGS_SAVE_ERROR:", err);
+    $("cfgErr").textContent = `সেভ ব্যর্থ (${err.code || "err"}): ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
