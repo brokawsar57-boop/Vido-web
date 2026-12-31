@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VIDO</title>
+<style>
+:root{
+  --bg:#0b0806;
+  --panel:#19120c;
+  --card:#241910;
+  --line:rgba(245,196,94,.18);
+  --txt:#fff9ed;
+  --muted:rgba(255,244,219,.68);
+  --gold:#f5c45e;
+  --grad:linear-gradient(90deg,#b87d1e,#f5c45e,#ffe59e);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,"Noto Sans Bengali",sans-serif;
+  color:var(--txt);
+  background:radial-gradient(circle at top,rgba(245,196,94,.16),transparent 48%),var(--bg);
+  min-height:100vh;
+  padding-bottom:92px;
+}
+.wrap{max-width:960px;margin:0 auto;padding:14px}
+.hero{
+  background:linear-gradient(135deg,rgba(245,196,94,.20),rgba(184,125,30,.12)),var(--panel);
+  border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+.hero h1{margin:0;font-size:24px;letter-spacing:.08em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+input{
+  width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:#fff;font-size:14px;outline:none;font-family:inherit;
+}
+input:focus{border-color:var(--gold)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chip{
+  padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+  color:#fff;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;
+}
+.chip.active{background:var(--grad);color:#191106;border-color:transparent}
+.sec-title{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:17px;font-weight:800}
+.sec-dot{width:10px;height:10px;border-radius:50%;background:var(--grad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.thumb{aspect-ratio:16/9;background:#140d07;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{
+  position:absolute;left:10px;top:10px;background:rgba(11,8,6,.82);
+  border:1px solid rgba(245,196,94,.32);color:#ffe59e;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;
+}
+.pad{padding:12px}
+.title{margin:0 0 8px;font-size:15px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{
+  border:0;border-radius:12px;padding:10px 14px;color:#191106;font-weight:800;font-size:13px;
+  cursor:pointer;background:var(--grad);
+}
+button.ghost{background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:700}
+button.small{padding:7px 11px;font-size:12px}
+.muted{color:var(--muted);font-size:13px}
+.err{color:#fb7185;font-size:13px;min-height:18px;margin:8px 0}
+.hidden{display:none!important}
+.auth-card{max-width:420px;margin:48px auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.lbl{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:700}
+.profile-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center}
+.avatar{
+  width:72px;height:72px;border-radius:50%;margin:0 auto 10px;background:var(--grad);color:#191106;
+  display:grid;place-items:center;font-size:28px;font-weight:900;
+}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat-box b{display:block;font-size:22px;color:#ffe59e}
+.link-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;
+}
+.empty-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal-box{max-width:560px;width:100%;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:12px}
+.step.done{border-color:#f5c45e;color:#ffe59e;background:rgba(245,196,94,.12)}
+.share-box{
+  margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;
+}
+.share-url{
+  font-size:12px;color:#ffe59e;word-break:break-all;margin-bottom:8px;
+}
+.bottom-nav{
+  position:fixed;left:10px;right:10px;bottom:10px;z-index:30;
+  max-width:960px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(25,18,12,.96);border:1px solid var(--line);border-radius:20px;
+  padding:6px;backdrop-filter:blur(12px);
+}
+.nav-btn{
+  background:transparent;border:0;color:var(--muted);padding:8px 4px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;
+}
+.nav-btn.active{background:rgba(245,196,94,.18);color:#ffe59e}
+.toast{
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%);
+  background:#140d07;border:1px solid var(--gold);color:#ffe59e;
+  padding:10px 16px;border-radius:12px;font-size:13px;z-index:60;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Auth -->
+  <section id="authView" class="auth-card">
+    <div style="text-align:center;margin-bottom:14px">
+      <h1 style="margin:0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">VIDO</h1>
+      <div class="muted">Discover. Watch. Enjoy.</div>
+    </div>
+
+    <div id="loginBox">
+      <h3 style="margin:0 0 8px">লগ ইন</h3>
+      <form id="loginForm">
+        <label class="lbl">ইমেইল</label>
+        <input id="loginEmail" type="email" required autocomplete="email">
+        <label class="lbl">পাসওয়ার্ড</label>
+        <input id="loginPass" type="password" required minlength="6" autocomplete="current-password">
+        <p class="err" id="loginErr"></p>
+        <button type="submit" style="width:100%">লগ ইন</button>
+      </form>
+      <p class="muted" style="text-align:center;margin-top:14px">
+        নতুন? <a href="#" id="toRegister" style="color:#ffe59e">অ্যাকাউন্ট খুলুন</a>
+      </p>
+    </div>
+
+    <div id="registerBox" class="hidden">
+      <h3 style="margin:0 0 8px">নতুন অ্যাকাউন্ট</h3>
+      <form id="registerForm">
+        <label class="lbl">পূর্ণ নাম</label>
+        <input id="regName" required minlength="2">
+        <label class="lbl">ইউজারনেম</label>
+        <input id="regUsername" required pattern="[a-zA-Z0-9_]{3,20}">
+        <label class="lbl">ইমেইল</label>
+        <input id="regEmail" type="email" required autocomplete="email">
+        <label class="lbl">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label>
+        <input id="regPass" type="password" required minlength="8" autocomplete="new-password">
+        <label class="lbl">পাসওয়ার্ড আবার লিখুন</label>
+        <input id="regPass2" type="password" required minlength="8" autocomplete="new-password">
+        <p class="err" id="regErr"></p>
+        <button type="submit" style="width:100%">অ্যাকাউন্ট তৈরি করুন</button>
+      </form>
+      <p class="muted" style="text-align:center;margin-top:14px">
+        অ্যাকাউন্ট আছে? <a href="#" id="toLogin" style="color:#ffe59e">লগ ইন</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="appView" class="hidden">
+    <div class="hero">
+      <h1 id="siteTitle">VIDO</h1>
+      <p>GOLD EDITION · NO REFERRAL</p>
+    </div>
+
+    <!-- Home -->
+    <div id="tab-home">
+      <div class="search-row">
+        <input id="searchInput" placeholder="পছন্দের ভিডিও খুঁজুন...">
+      </div>
+      <div class="chips" id="categoryChips"></div>
+
+      <div id="secTrending">
+        <div class="sec-title"><span class="sec-dot"></span>ট্রেন্ডিং</div>
+        <div class="grid" id="gridTrending"></div>
+      </div>
+
+      <div id="secViews">
+        <div class="sec-title"><span class="sec-dot"></span>মোস্ট ভিউড</div>
+        <div class="grid" id="gridViews"></div>
+      </div>
+
+      <div id="secNew">
+        <div class="sec-title"><span class="sec-dot"></span>নতুন ভিডিও</div>
+        <div class="grid" id="gridNew"></div>
+      </div>
+
+      <div id="secAll">
+        <div class="sec-title"><span class="sec-dot"></span>আরও ভিডিও</div>
+        <div class="grid" id="gridAll"></div>
+      </div>
+
+      <p class="muted" id="emptyHome" style="text-align:center;margin-top:18px"></p>
+    </div>
+
+    <!-- Favorites -->
+    <div id="tab-favorites" class="hidden">
+      <div class="sec-title"><span class="sec-dot"></span>পছন্দের ভিডিও</div>
+      <div class="grid" id="gridFav"></div>
+    </div>
+
+    <!-- Profile (No Referral) -->
+    <div id="tab-profile" class="hidden">
+      <div class="profile-card">
+        <div class="avatar" id="avatarLetter">V</div>
+        <h3 id="profName" style="margin:6px 0 2px">User</h3>
+        <div class="muted" id="profEmail"></div>
+        <div class="muted" id="profUid" style="margin-top:4px;font-size:12px"></div>
+        <div class="stat-grid">
+          <div class="stat-box"><b id="profFavCount">0</b><span class="muted">পছন্দ</span></div>
+          <div class="stat-box"><b id="profUnlockedCount">0</b><span class="muted">আনলকড</span></div>
+        </div>
+        <button class="ghost" id="logoutBtn" style="width:100%">লগ আউট</button>
+      </div>
+    </div>
+
+    <!-- Links -->
+    <div id="tab-links" class="hidden">
+      <div class="sec-title"><span class="sec-dot"></span>Task Links</div>
+      <div id="linksContainer"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Unlock / Player Modal -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="thumb" style="border-radius:14px;overflow:hidden" id="mThumb"></div>
+    <h3 id="mTitle" style="margin:12px 0 4px"></h3>
+    <div class="muted" id="mMeta"></div>
+    <div class="steps" id="mSteps"></div>
+    <div class="muted" id="mAdInfo" style="margin-bottom:10px"></div>
+    <p class="err" id="mErr"></p>
+    <div class="row">
+      <button id="mUnlockBtn" style="flex:1">UNLOCK (0/3)</button>
+      <button class="ghost" id="mFavBtn">পছন্দ</button>
+      <button class="ghost" id="mCloseBtn">বন্ধ</button>
+    </div>
+
+    <div class="share-box">
+      <div class="muted" style="margin-bottom:4px">পোস্ট লিংক (Telegram / Facebook শেয়ার)</div>
+      <div class="share-url" id="mShareUrl"></div>
+      <div class="row">
+        <button type="button" class="ghost small" id="mCopyShareBtn">লিংক কপি</button>
+        <a id="mTgShare" target="_blank" rel="noopener" style="text-decoration:none">
+          <button type="button" class="ghost small">Telegram</button>
+        </a>
+        <a id="mFbShare" target="_blank" rel="noopener" style="text-decoration:none">
+          <button type="button" class="ghost small">Facebook</button>
+        </a>
+      </div>
+    </div>
+
+    <div id="mUnlockedArea" class="hidden" style="margin-top:14px">
+      <div class="muted" id="mTimerText" style="margin-bottom:8px"></div>
+      <a id="mOpenLink" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">
+        <button type="button">ভিডিও / লিংক খুলুন</button>
+      </a>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav hidden" id="bottomNav">
+  <button class="nav-btn active" data-tab="home"><span>⌂</span><span>হোম</span></button>
+  <button class="nav-btn" data-tab="favorites"><span>♥</span><span>পছন্দ</span></button>
+  <button class="nav-btn" data-tab="profile"><span>◉</span><span>প্রোফাইল</span></button>
+  <button class="nav-btn" data-tab="links"><span>⌘</span><span>লিংক</span></button>
+</nav>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  updateProfile, signOut,
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, collection, query, where, orderBy, limit, onSnapshot,
+  doc, getDoc, setDoc, updateDoc, increment, serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAylRZx6x9V_tQ7qegod8zYcZUEZ4G2j4s",
+  authDomain: "vido-a27c6.firebaseapp.com",
+  projectId: "vido-a27c6",
+  storageBucket: "vido-a27c6.firebasestorage.app",
+  messagingSenderId: "893926623349",
+  appId: "1:893926623349:web:27a8f0df281be5fc47d03c",
+  measurementId: "G-N1ZQKZE0SD",
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let currentUser = null;
+let videos = [];
+let categories = new Map();
+let links = [];
+let activeCat = null;
+let settings = {
+  siteName: "VIDO",
+  userBaseUrl: window.location.origin,
+  adsgramBlockId: "",
+  downloadTimerMinutes: 5,
+  trendingMinViews: 10,
+};
+let favSet = new Set(JSON.parse(localStorage.getItem("vido_favs") || "[]"));
+let unlockState = JSON.parse(localStorage.getItem("vido_unlocks") || "{}");
+let activeVideo = null;
+let pendingVideoId = new URLSearchParams(window.location.search).get("video") || null;
+let adsgramController = null;
+let loadedBlockId = "";
+let unsubs = [];
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.add("hidden"), 2200);
+}
+
+function postLinkFor(videoId) {
+  const base = (settings.userBaseUrl || window.location.origin).replace(/\/+$/, "");
+  return `${base}/?video=${encodeURIComponent(videoId)}`;
+}
+
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(`${label} কপি হয়েছে`); }
+  catch { prompt("কপি করুন:", text); }
+}
+
+function ensureAdsgramSDK() {
+  return new Promise((resolve) => {
+    if (window.Adsgram) return resolve(true);
+    if (document.getElementById("adsgram-sdk")) {
+      setTimeout(() => resolve(!!window.Adsgram), 800);
+      return;
+    }
+    const s = document.createElement("script");
+    s.id = "adsgram-sdk";
+    s.src = "https://sad.adsgram.ai/js/sad.min.js";
+    s.async = true;
+    s.onload = () => resolve(!!window.Adsgram);
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+
+async function tryShowAdsgram(blockId) {
+  const cleanId = String(blockId || "").trim();
+  if (!cleanId) return { ok: false, reason: "no-block" };
+
+  const sdkReady = await ensureAdsgramSDK();
+  if (!sdkReady || !window.Adsgram?.init) {
+    return { ok: false, reason: "sdk-unavailable" };
+  }
+
+  try {
+    if (!adsgramController || loadedBlockId !== cleanId) {
+      adsgramController = window.Adsgram.init({ blockId: cleanId });
+      loadedBlockId = cleanId;
+    }
+    await adsgramController.show();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: err?.description || err?.message || "ad-closed" };
+  }
+}
+
+$("toRegister").onclick = (e) => { e.preventDefault(); $("loginBox").classList.add("hidden"); $("registerBox").classList.remove("hidden"); };
+$("toLogin").onclick = (e) => { e.preventDefault(); $("registerBox").classList.add("hidden"); $("loginBox").classList.remove("hidden"); };
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  try {
+    await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
+  } catch (err) {
+    $("loginErr").textContent = "লগইন ব্যর্থ: " + (err.code || err.message);
+  }
+};
+
+$("registerForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("regErr").textContent = "";
+  if ($("regPass").value !== $("regPass2").value) { $("regErr").textContent = "পাসওয়ার্ড মিলছে না।"; return; }
+  const name = $("regName").value.trim();
+  const username = $("regUsername").value.trim();
+  const email = $("regEmail").value.trim();
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, $("regPass").value);
+    await updateProfile(cred.user, { displayName: name });
+    await setDoc(doc(db, "users", cred.user.uid), {
+      fullName: name, username, usernameLower: username.toLowerCase(),
+      email, status: "active", createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    $("regErr").textContent = "রেজিস্ট্রেশন ব্যর্থ: " + (err.code || err.message);
+  }
+};
+
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  stopListeners();
+  currentUser = user;
+  if (!user) {
+    $("appView").classList.add("hidden");
+    $("bottomNav").classList.add("hidden");
+    $("authView").classList.remove("hidden");
+    return;
+  }
+  const uSnap = await getDoc(doc(db, "users", user.uid));
+  if (uSnap.exists() && uSnap.data()?.status === "banned") {
+    toast("আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত।");
+    await signOut(auth);
+    return;
+  }
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("bottomNav").classList.remove("hidden");
+  renderProfile();
+  startListeners();
+});
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["home", "favorites", "profile", "links"].forEach((t) =>
+      $("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+    if (btn.dataset.tab === "profile") renderProfile();
+    if (btn.dataset.tab === "favorites") renderFavorites();
+  };
+});
+
+function startListeners() {
+  unsubs.push(onSnapshot(
+    query(collection(db, "videos"), where("published", "==", true), orderBy("createdAt", "desc"), limit(100)),
+    (snap) => {
+      videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderHome();
+      renderFavorites();
+      if (pendingVideoId) {
+        const target = videos.find((v) => v.id === pendingVideoId);
+        if (target) {
+          pendingVideoId = null;
+          openVideoModal(target.id);
+        }
+      }
+    }
+  ));
+  unsubs.push(onSnapshot(
+    query(collection(db, "categories"), orderBy("name", "asc")),
+    (snap) => { categories = new Map(snap.docs.map((d) => [d.id, d.data().name])); renderChips(); renderHome(); }
+  ));
+  unsubs.push(onSnapshot(
+    query(collection(db, "links"), orderBy("createdAt", "desc")),
+    (snap) => { links = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderLinks(); }
+  ));
+  unsubs.push(onSnapshot(doc(db, "settings", "app"), (snap) => {
+    if (!snap.exists()) return;
+    settings = { ...settings, ...snap.data() };
+    $("siteTitle").textContent = settings.siteName || "VIDO";
+    document.title = settings.siteName || "VIDO";
+    if (settings.adsgramBlockId) ensureAdsgramSDK();
+    renderHome();
+    if (activeVideo && !$("modal").classList.contains("hidden")) renderModalUnlock();
+  }));
+}
+function stopListeners() { unsubs.forEach((u) => u()); unsubs = []; }
+
+function renderChips() {
+  const arr = [`<button class="chip ${activeCat === null ? "active" : ""}" data-cat="">সবগুলো</button>`];
+  categories.forEach((name, id) => arr.push(
+    `<button class="chip ${activeCat === id ? "active" : ""}" data-cat="${esc(id)}">${esc(name)}</button>`));
+  $("categoryChips").innerHTML = arr.join("");
+}
+$("categoryChips").onclick = (e) => {
+  const b = e.target.closest("[data-cat]");
+  if (!b) return;
+  activeCat = b.dataset.cat || null;
+  renderChips();
+  renderHome();
+};
+$("searchInput").oninput = renderHome;
+
+function videoCard(v) {
+  const req = Number(v.requiredAds ?? 3);
+  const st = unlockState[v.id]?.steps || 0;
+  return `
+    <div class="card">
+      <div class="thumb">
+        ${v.thumbnailUrl ? `<img src="${esc(v.thumbnailUrl)}" alt="" loading="lazy">` : ""}
+        <span class="badge">${st >= req ? "Unlocked" : `Lock · ${st}/${req}`}</span>
+      </div>
+      <div class="pad">
+        <div class="muted" style="font-size:11px">${esc(categories.get(v.categoryId) || "General")} · ${Number(v.viewCount || 0)} views</div>
+        <div class="title">${esc(v.title)}</div>
+        <button class="small" style="width:100%" data-open="${esc(v.id)}">${st >= req ? "ওপেন করুন" : `UNLOCK (${st}/${req})`}</button>
+      </div>
+    </div>`;
+}
+
+function renderHome() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  const list = videos.filter((v) =>
+    (!activeCat || v.categoryId === activeCat) &&
+    (!q || (v.title || "").toLowerCase().includes(q)));
+
+  $("emptyHome").textContent = list.length ? "" : "কোনো ভিডিও পাওয়া যায়নি।";
+
+  const used = new Set();
+  const trendThreshold = Math.max(1, Number(settings.trendingMinViews ?? 10));
+
+  const trending = [...list]
+    .filter((v) => Number(v.viewCount || 0) >= trendThreshold)
+    .sort((a, b) => Number(b.viewCount || 0) - Number(a.viewCount || 0))
+    .slice(0, 6);
+  trending.forEach((v) => used.add(v.id));
+
+  const mostViewed = [...list]
+    .filter((v) => !used.has(v.id) && Number(v.viewCount || 0) >= 3)
+    .sort((a, b) => Number(b.viewCount || 0) - Number(a.viewCount || 0))
+    .slice(0, 6);
+  mostViewed.forEach((v) => used.add(v.id));
+
+  const newest = list.filter((v) => !used.has(v.id)).slice(0, 6);
+  newest.forEach((v) => used.add(v.id));
+
+  const remaining = list.filter((v) => !used.has(v.id));
+
+  $("secTrending").classList.toggle("hidden", trending.length === 0);
+  $("gridTrending").innerHTML = trending.map(videoCard).join("");
+
+  $("secViews").classList.toggle("hidden", mostViewed.length === 0);
+  $("gridViews").innerHTML = mostViewed.map(videoCard).join("");
+
+  $("secNew").classList.toggle("hidden", newest.length === 0);
+  $("gridNew").innerHTML = newest.map(videoCard).join("");
+
+  $("secAll").classList.toggle("hidden", remaining.length === 0);
+  $("gridAll").innerHTML = remaining.map(videoCard).join("");
+}
+
+function renderFavorites() {
+  const favs = videos.filter((v) => favSet.has(v.id));
+  $("gridFav").innerHTML = favs.length ? favs.map(videoCard).join("")
+    : `<div class="empty-box"><div class="muted">পছন্দের তালিকায় কোনো ভিডিও নেই।</div></div>`;
+}
+
+function renderProfile() {
+  if (!currentUser) return;
+  const name = currentUser.displayName || "User";
+  $("avatarLetter").textContent = name.charAt(0).toUpperCase();
+  $("profName").textContent = name;
+  $("profEmail").textContent = currentUser.email || "";
+  $("profUid").textContent = "ID: " + currentUser.uid;
+  $("profFavCount").textContent = favSet.size;
+  const unlockedCount = Object.values(unlockState).filter((x) => x && x.unlockedUntil && x.unlockedUntil > Date.now()).length;
+  $("profUnlockedCount").textContent = unlockedCount;
+}
+
+function renderLinks() {
+  $("linksContainer").innerHTML = links.length ? links.map((l) => `
+    <div class="link-item">
+      <div><strong>${esc(l.title)}</strong><div class="muted">${esc(l.url)}</div></div>
+      <a href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="small">খুলুন</button></a>
+    </div>`).join("") : `<div class="empty-box"><strong>কোনো লিংক নেই</strong><div class="muted" style="margin-top:4px">এখনো কোনো টাস্ক লিংক যোগ করা হয়নি।</div></div>`;
+}
+
+document.addEventListener("click", (e) => {
+  const openBtn = e.target.closest("[data-open]");
+  if (openBtn) openVideoModal(openBtn.dataset.open);
+});
+
+function isUnlocked(v) {
+  const st = unlockState[v.id];
+  if (!st) return false;
+  const mins = Number(settings.downloadTimerMinutes ?? 5);
+  if (mins <= 0) return Number(st.steps || 0) >= Number(v.requiredAds ?? 3);
+  return Number(st.steps || 0) >= Number(v.requiredAds ?? 3) && Number(st.unlockedUntil || 0) > Date.now();
+}
+
+function openVideoModal(id) {
+  const v = videos.find((x) => x.id === id);
+  if (!v) return;
+  activeVideo = v;
+  $("mErr").textContent = "";
+  $("mThumb").innerHTML = v.thumbnailUrl ? `<img src="${esc(v.thumbnailUrl)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "";
+  $("mTitle").textContent = v.title || "";
+  $("mMeta").textContent = `${categories.get(v.categoryId) || "General"} · ${v.durationText || "Video"}`;
+
+  const shareUrl = postLinkFor(v.id);
+  $("mShareUrl").textContent = shareUrl;
+  $("mCopyShareBtn").onclick = () => copyText(shareUrl, "পোস্ট লিংক");
+  $("mTgShare").href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(v.title || "VIDO")}`;
+  $("mFbShare").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+
+  renderModalUnlock();
+  $("modal").classList.remove("hidden");
+}
+
+function renderModalUnlock() {
+  const v = activeVideo;
+  if (!v) return;
+  const req = Number(v.requiredAds ?? 3);
+  const st = unlockState[v.id] || { steps: 0, unlockedUntil: 0 };
+  const steps = Math.min(Number(st.steps || 0), req);
+  const unlocked = isUnlocked(v);
+
+  $("mSteps").innerHTML = Array.from({ length: req }, (_, i) =>
+    `<div class="step ${i < steps ? "done" : ""}">ধাপ ${i + 1}<br>${i < steps ? "সম্পন্ন" : "বাকি"}</div>`).join("");
+
+  $("mAdInfo").textContent = settings.adsgramBlockId
+    ? `Adsgram Block: ${settings.adsgramBlockId}`
+    : "অ্যাডমিন সেটিংসে Adsgram Block ID সেট করা নেই।";
+
+  $("mUnlockBtn").textContent = unlocked ? "Unlocked" : `UNLOCK (${steps}/${req})`;
+  $("mUnlockBtn").disabled = unlocked;
+  $("mFavBtn").textContent = favSet.has(v.id) ? "পছন্দে আছে" : "পছন্দ";
+
+  if (unlocked) {
+    $("mUnlockedArea").classList.remove("hidden");
+    const mins = Number(settings.downloadTimerMinutes ?? 5);
+    if (mins > 0) {
+      const remMin = Math.max(1, Math.ceil((st.unlockedUntil - Date.now()) / 60000));
+      $("mTimerText").textContent = `আনলক সক্রিয় — প্রায় ${remMin} মিনিট বাকি।`;
+    } else {
+      $("mTimerText").textContent = "আনলক সক্রিয়।";
+    }
+    $("mOpenLink").href = v.targetUrl || "#";
+  } else {
+    $("mUnlockedArea").classList.add("hidden");
+  }
+}
+
+$("mUnlockBtn").onclick = async () => {
+  const v = activeVideo;
+  if (!v) return;
+  $("mErr").textContent = "";
+  const btn = $("mUnlockBtn");
+  btn.disabled = true;
+
+  if (settings.adsgramBlockId) {
+    const adRes = await tryShowAdsgram(settings.adsgramBlockId);
+    if (!adRes.ok) {
+      $("mErr").textContent = `অ্যাড লোড হয়নি (${adRes.reason}) — ধাপ সম্পন্ন করা হচ্ছে।`;
+    }
+  }
+
+  const req = Number(v.requiredAds ?? 3);
+  const cur = unlockState[v.id] || { steps: 0, unlockedUntil: 0 };
+  const nextSteps = Math.min(req, Number(cur.steps || 0) + 1);
+  const mins = Number(settings.downloadTimerMinutes ?? 5);
+  const unlockedUntil = nextSteps >= req ? (mins > 0 ? Date.now() + mins * 60000 : Date.now() + 86400000 * 365) : 0;
+
+  unlockState[v.id] = { steps: nextSteps, unlockedUntil };
+  localStorage.setItem("vido_unlocks", JSON.stringify(unlockState));
+
+  if (nextSteps >= req) {
+    try { await updateDoc(doc(db, "videos", v.id), { viewCount: increment(1) }); } catch {}
+    toast("ভিডিও আনলক হয়েছে!");
+  } else {
+    toast(`ধাপ ${nextSteps}/${req} সম্পন্ন`);
+  }
+  renderModalUnlock();
+  renderHome();
+  renderProfile();
+};
+
+$("mFavBtn").onclick = () => {
+  if (!activeVideo) return;
+  if (favSet.has(activeVideo.id)) favSet.delete(activeVideo.id);
+  else favSet.add(activeVideo.id);
+  localStorage.setItem("vido_favs", JSON.stringify([...favSet]));
+  renderModalUnlock();
+  renderFavorites();
+  renderProfile();
+};
+
+$("mCloseBtn").onclick = () => $("modal").classList.add("hidden");
+$("modal").onclick = (e) => { if (e.target.id === "modal") $("modal").classList.add("hidden"); };
+</script>
+</body>
+</html>
